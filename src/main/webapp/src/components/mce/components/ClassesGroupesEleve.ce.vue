@@ -126,7 +126,6 @@ function tGeneral(key: string): string {
       <div class="card-body">
         <div class="enseignements-row">
           <div class="enseignements-container">
-            <span class="info-label">{{ tEleve('matieres-suivies') }}</span>
             <ul
               v-if="sectionEleve?.enseignementSuivis?.length"
               class="enseignements-list"
