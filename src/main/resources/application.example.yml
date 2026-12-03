@@ -1,239 +1,179 @@
 server:
-    port: 8080
-    servlet:
-        context-path: /
-    error:
-        path: /error
-    forward-headers-strategy: native
+  port: 8080
+  servlet:
+    context-path: /account-manager
+  forward-headers-strategy: NATIVE
 
 spring:
-    mvc:
-        throw-exception-if-no-handler-found: true
-    web:
-        resources:
-            add-mappings: false
-    cache:
-        jcache:
-            config: "classpath:ehcache.xml"
-    application:
-        name: mce-project
+  cache:
+    jcache:
+      config: "classpath:ehcache.xml"
+  thymeleaf:
+    check-template-location: false
 
-    datasource:
-        url: jdbc:mariadb://
-        username:
-        password:
+  session:
+    redis:
+      repository-type: indexed
 
-    jpa:
-        show-sql: false   # Ne passer à true qu'en dev (voir application-dev.yml)
-        hibernate:
-            naming:
-                implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyLegacyJpaImpl
-                physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-        properties:
-            hibernate:
-                format_sql: true
+  application:
+    name: mce
 
-    ldap:
-        base:
-        urls:
-            - ldap://
-        username:
-        password:
+  redis:
+    namespace: "mce"
 
-    mail:
-        host:
-        port: 25
-        username:
-        password:
-        properties:
-            mail:
-                smtp:
-                    auth: false
-                    starttls:
-                        enable: false
-                    connectiontimeout: 5000
-                    timeout: 5000
+  datasource:
+    url: jdbc:mariadb://HOST:PORT/DB
+    username:
+    password:
 
-springdoc:
-    swagger-ui:
-        path: /swagger-ui.html
-        enabled: true
-    api-docs:
-        path: /v3/api-docs
-        enabled: true
-    packages-to-scan: fr.recia.mce.api.escomceapi.web.rest
+  jpa:
+    show-sql: false
+    hibernate:
+      naming:
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyLegacyJpaImpl
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+
+  ldap:
+    base: dc=esco-centre,dc=fr
+    urls:
+      - ldap://HOST:PORT/
+    username: ''
+    password: ''
+
+  mail:
+    host: ''
+    port: ''
+    username: ''
+    password: ''
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+          connectiontimeout: 5000
+          timeout: 5000
+
+redis:
+  hostName: ""
+  port: ""
+  userName: ""
+  password: ""
+  databaseIndex: "0"
+  mappingPrefix: "${spring.redis.namespace}:mapping"
+  indexPrefix: "${spring.redis.namespace}:index"
+
+cas:
+  casServiceId: "/account-manager/login/cas"
+  casServerUrl: "https://CAS_URL/cas"
+  casProviderKey: "casProviderKey"
+  casTicketCallback: "/login/cas"
+  authorizedDomains:
+    -
 
 domaine:
-    gestion-recia:
-        - lycees.netocentre.fr
-        - cfa.netocentre.fr
-        - www.chercan.fr
-    gestion-include:
-        - "0370074E"
-        - "0410860M"
-        - "0280957N"
-        - "0180037T"
-        - "0180766K"
-        - "0360718K"
-    gestion-exclude: []
+  gestion-recia:
+    -
+  gestion-include:
+    -
+  domain-source-regex: "(?:.*_)?(\\w+)-.+"
 
 logging:
-    file:
-        path: ./src/logs
-    level:
-        root: ERROR
-        fr.recia.mce: DEBUG
-        MCE_SPECIAL_LOGGER: INFO
-        org.hibernate.SQL: ERROR
+  file:
+    path: ./logs
 
 app:
-    service:
-        classe-properties:
-            ldap-attributs-classe: 'ENTEleveClasses ENTAuxEnsClassesMatieres'
-            regex-siren-and-classe: 'ENTStructureSIREN=(\w+),[^\$]+\$([^\$]+)(\$([^\$]+))?'
-            group-siren: 1
-            group-classe: 2
-            group-matiere: 4
-        grp-pedago-properties:
-            ldap-attributs-classe: 'ENTEleveGroupes ENTAuxEnsGroupesMatieres ENTAuxEnsGroupes'
-            regex-siren-and-classe: 'ENTStructureSIREN=(\w+),[^\$]+\$([^\$]+)(\$([^\$]+))?'
-            group-siren: 1
-            group-classe: 2
-            group-matiere: 4
-        custom-params:
-            lien-edu: 'https://moncompte.educonnect.education.gouv.fr'
-            lien-pass-etab: 'https://pwd.escolan.recia.fr/'
-            regex-groups-with-ssha-pass: '^coll:Collectivites:GIP-RECIA:Tous_GIP-RECIA$'
-            regex-groups-with-samba-nt: '^coll:Applications:ESCOLAN:GCR:.*$'
-        relation-properties:
-            regex-uid: 'uid=(\w+),.*'
-            regex-relation: 'uid=(\w+),[^$]+\$([^$]+)\$([^$]+)\$(1|2)\$([^$]+)\$([^$]+)'
-            group-uid: 1
-            group-typ-rel: 2
-            group-resp-finance: 3
-            group-resp-legal: 4
-            group-code-contact: 5
-            group-code-paiement: 6
-    ldap:
-        user-branch:
-            eleve-relation: 'ENTElevePersRelEleve'
-            avatar-attribute: 'ESCOPersonPhoto'
-            etat-compte-attribute: 'ESCOPersonEtatCompte'
-            validation-charte-attribute: 'ESCOPersonValidationCharteService'
-            eleve-tuteur-entr: 'ENTEleveEntrTutStage'
-            tuteur-eleves: 'ENTAuxTuteurStageEleves'
-            eleve-enseignements: 'ENTEleveEnseignements'
-            code-matiere-enseignement: ''
-            other-displayed-attributes:
-                - 'ENTEleveEnseignements'
-                - 'ENTEleveClasses'
-                - 'ENTEleveGroupes'
-                - 'ENTAuxEnsClasses'
-                - 'ENTAuxEnsClassesMatieres'
-                - 'ENTAuxEnsGroupes'
-                - 'ENTAuxEnsMatiereEnseignEtab'
-            other-backend-attributes:
-                - 'ESCODomaines'
-                - 'ESCOUAI'
-        struct-branch:
-            domaines: 'ESCODomaines'
-            name-struct: 'ENTStructureNomCourant'
-            structure-jointure: 'ENTStructureJointure'
-            skin: 'ESCODefaultUserProfile'
-            type-struct: 'ENTStructureTypeStruct'
-            uai: 'ENTStructureUAI'
-            ville: 'l'
+  service:
+    cg-calculator:
+      regex-nom-matiere: "^ENTStructureSIREN=(\\d+),.*\\$(\\d+)\\$([^$]+)$"
+      regex-ens-CG-matiere: "^ENTStructureSIREN=(\\d+),.*\\$([^$]+)\\$(\\d+)$"
+      regex-elv-CG-matiere: "^ENTStructureSIREN=(\\d+),.*\\$([^$]+)$"
+    custom-params:
+      lien-edu: ''
+      lien-pass-etab: ''
+      regex-groups-with-ssha-pass: ''
+      regex-groups-with-samba-nt: ''
+    relation-properties:
+      regex-uid: 'uid=(\w+),.*'
+      regex-relation: 'uid=(\w+),[^$]+\$([^$]+)\$([^$]+)\$(1|2)\$([^$]+)\$([^$]+)'
+      group-uid: 1
+      group-typ-rel: 2
+      group-resp-finance: 3
+      group-resp-legal: 4
+      group-code-contact: 5
+      group-code-paiement: 6
 
-    soffit:
-        jwt-signature-key:
-        # Mode strict (recommandé en prod) : sub lu depuis le SecurityContext (HMAC vérifiée).
-        # false = fallback au décodage tolérant (déploiements dont le proxy n'injecte pas un JWT signé avec la bonne clé).
-        require-authenticated-principal: false
+  avatar:
+    base-url: ''
+    storage-path: ''
+    filename: avatar0.jpg
+    filename-backup: avatar1.jpg
+    max-size: 524288
+    allowed-types:
+      - image/jpeg
+      - image/png
+      - image/jpg
 
-    avatar:
-        base-url: '/api/personne/mce/'
-        storage-path: './data/avatars'
-        filename: avatar0.jpg
-        filename-backup: avatar1.jpg
-        max-size: 524288
-        allowed-types:
-            - image/jpeg
-            - image/png
-            - image/jpg
+  cors:
+    enable: true
+    allow-credentials: true
+    allowed-origins:
+      -
+    exposed-headers:
+      - x-auth-token
+      - x-requested-with
+      - x-xsrf-token
+    allowed-headers:
+      - content-type
+      - authorization
+      - x-com-persist
+      - X-Auth-Token
+      - x-auth-token
+      - x-requested-with
+      - x-xsrf-token
+    allowed-methods:
+      - GET
+      - PUT
+      - POST
+      - DELETE
 
-    cors:
-        enable: true
-        allow-credentials: true
-        allowed-origins: >
-            http://localhost:5173
-            https://*.test.recia.dev
-        exposed-headers:
-            - x-auth-token
-            - x-requested-with
-            - x-xsrf-token
-        allowed-headers:
-            - content-type
-            - authorization
-            - x-com-persist
-            - X-Auth-Token
-            - x-auth-token
-            - x-requested-with
-            - x-xsrf-token
-        allowed-methods:
-            - GET
-            - PUT
-            - POST
-            - DELETE
-
-    security:
-        rate-limit:
-            permits-per-second: 0.167
-            max-entries: 10000
-        reset-policy:
-            max-attempts: 5
-            resend-cooldown-ms: 60000
-        password-policy:
-            min-length: 12
-            min-types: 3
+  security:
+    reset-policy:
+      max-attempts: 5
+      resend-cooldown-ms: 60000
+    password-policy:
+      min-length: 12
+      min-types: 3
 
 mail:
-    from-email: no_reply@recia.fr
-    from-name: Mon Compte Etablissement
-    regexValideAddr: '[_A-Za-z0-9-]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(\.[A-Za-z-]{2,4})'
-    regexsDomainesExclus: 'netocentre.fr touraine-eschool.fr chercan.fr colleges41.fr mon-e-college.loiret.fr e-college.indre.fr colleges-eureliens.fr'
-    ac-mail-pattern: '[^@]+@ac-orleans-tours.fr'
+  from-email:
+  from-name: Mon Compte Etablissement
+  regexValideAddr: '[_A-Za-z0-9-]+(\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(\.[A-Za-z-]{2,4})'
+  regexsDomainesExclus: ''
+  ac-mail-pattern: ''
+  verification:
+    code-length: 6
+    expiry-hours: 1
+  templates:
     verification:
-        frontend-url: http://localhost:5173/verification-email
-        code-length: 6
-        expiry-hours: 1
-    templates:
-        verification:
-            subject: "Vérification de votre adresse email"
-            body: |
-                Bonjour,
-                Votre code de vérification est : {{code}}
-                Ce code est valable {{expiryHours}} heure(s).
-        reset:
-            subject: "Réinitialisation de votre mot de passe"
-            body: |
-                Bonjour,
-                Votre code de réinitialisation est : {{code}}
-                Ce code est valable {{expiryHours}} heure(s).
+      subject: "Validation de votre adresse électronique"
+      body: |
+        Bonjour {{user}},
 
-charte:
-    default-url: "https://lycees.netocentre.fr/files/textes/droits_usage.html"
-    # Chemin externe du fichier CSV dom;version (versions de charte par domaine, le début de
-    # l'URL du site ; le préfixe "www." est indifférent). Si absent ou introuvable,
-    # charte/chartes.csv du classpath est utilisé en repli.
-    # La version se lit dans ce CSV, sur l'hôte d'arrivée ; `urls` et `domains` ci-dessous
-    # restent, eux, indexés par service et servent uniquement au choix de l'URL de la charte.
-    csv-path: "/etc/mce/chartes.csv"
-    urls:
-        # URL par source d'établissement (ex: "COLL-45", "AC-ORLEANS-TOURS" → préfixe avant "-")
-        LYCEE: "https://lycees.netocentre.fr/files/textes/droits_usage.html"
-    # Hôte du site d'arrivée → clé de charte (service). Complète/surcharge la résolution
-    # déduite des `urls` (ex. hôtes de test). Règle : l'hôte doit figurer dans les domaines
-    # de la personne (ESCODomaines en annuaire) ; sinon warning + charte par défaut.
-    domains:
-        lycees.netocentre.fr: "LYCEE"
-        lycees.test.recia.dev: "LYCEE"
+        Vous avez indiqué une adresse électronique sur laquelle vous arrive ce message.
+
+        Pour que cette adresse puisse servir dans l'ENT, il est impératif qu'elle soit validée au plus tard {{expiryHours}} heure après qu'elle ait été indiquée dans l'ENT. Si ce délai est dépassé il faut saisir à nouveau votre mail dans l'ENT.
+
+        La validation de votre adresse électronique se fait via un code à saisir sur la page de vérification : {{code}}
+
+        Veuillez noter que ce message vous a été envoyé d'une adresse qui ne peut recevoir de courriels. Merci de ne pas y répondre.
+        En cas de besoin, vous pouvez contacter votre établissement scolaire.
+
+notification-api:
+  url: ""
+  service-name: ""
+  api-key: ""
+  title-mdp: "Mot de passe modifié"
+  message-mdp: "Votre mot de passe a été changé avec succès le "
+  title-mail: "Mail modifié"
+  message-mail: "Votre mail a été modifié avec succès le "
