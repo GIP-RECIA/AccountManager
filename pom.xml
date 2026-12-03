@@ -385,8 +385,8 @@
         <configuration>
           <packagingExcludes>WEB-INF/lib/tomcat-*.jar,
             WEB-INF/lib-provided,
-            WEB-INF/classes/logback-*.xml,
-            WEB-INF/classes/config/application-*.yml,
+            WEB-INF/classes/logback*.xml,
+            WEB-INF/classes/application*.yml,
             index.html</packagingExcludes>
           <warSourceExcludes>org/,
             src/,
