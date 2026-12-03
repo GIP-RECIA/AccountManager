@@ -264,68 +264,6 @@ onMounted(async () => {
       id="prefsForms"
       @submit.prevent="savePreferences"
     >
-      <header class="form-header">
-        <h2>{{ t('preferences-notifications.title') }}</h2>
-      </header>
-
-      <details class="info-disclosure">
-        <summary class="info-summary">
-          <span class="summary-text">{{ t('preferences-notifications.info-summary') }}</span>
-        </summary>
-
-        <div class="info-content">
-          <div
-            v-if="criticalNotifs.length > 0"
-            class="priority-category"
-          >
-            <div class="category-header">
-              <span class="tag crit">{{ t('preferences-notifications.tag.critique') }}</span>
-            </div>
-            <ul class="dynamic-notif-list">
-              <li
-                v-for="(notif, index) in criticalNotifs"
-                :key="`crit-${index}`"
-              >
-                <strong>{{ notif.service }}</strong> : {{ notif.description }}
-              </li>
-            </ul>
-          </div>
-
-          <div
-            v-if="standardNotifs.length > 0"
-            class="priority-category"
-          >
-            <div class="category-header">
-              <span class="tag std">{{ t('preferences-notifications.tag.standard') }}</span>
-            </div>
-            <ul class="dynamic-notif-list">
-              <li
-                v-for="(notif, index) in standardNotifs"
-                :key="`std-${index}`"
-              >
-                <strong>{{ notif.service }}</strong> : {{ notif.description }}
-              </li>
-            </ul>
-          </div>
-
-          <div
-            v-if="minorNotifs.length > 0"
-            class="priority-category"
-          >
-            <div class="category-header">
-              <span class="tag min">{{ t('preferences-notifications.tag.mineure') }}</span>
-            </div>
-            <ul class="dynamic-notif-list">
-              <li
-                v-for="(notif, index) in minorNotifs"
-                :key="`min-${index}`"
-              >
-                <strong>{{ notif.service }}</strong> : {{ notif.description }}
-              </li>
-            </ul>
-          </div>
-        </div>
-      </details>
 
       <div class="section-header">
         <h3 class="section-title">
