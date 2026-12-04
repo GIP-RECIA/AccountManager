@@ -44,6 +44,7 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -77,6 +78,9 @@ public class PasswordService {
 
     @Autowired
     private MCEProperties mceProperties;
+
+    @Autowired
+    private NotificationService notificationService;
 
     private static final Logger specialLog = LoggerFactory.getLogger(Loggers.AUDIT);
 
@@ -150,6 +154,7 @@ public class PasswordService {
             updatePasswordInLdap(person, result);
             specialLog.info("Audit [{}] : updatePasswordInLdap OK uid={}", auditPrefix, uid);
 
+            CompletableFuture.runAsync(() -> notificationService.notifPasswordChange(user));
             specialLog.info("Audit [{}] : SUCCÈS pour l'utilisateur [{}]", auditPrefix, uid);
         } catch (WeakPasswordException | IllegalArgumentException e) {
             specialLog.warn("Audit [{}] : ÉCHEC pour l'utilisateur [{}] - Raison : Erreur de logique métier | Détail : {}", auditPrefix, uid, e.getMessage());

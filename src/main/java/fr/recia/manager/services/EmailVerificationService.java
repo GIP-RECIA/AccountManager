@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Service de vérification de mail (envoi et validation de code)
@@ -60,6 +61,9 @@ public class EmailVerificationService {
 
     @Autowired
     private ResendPolicyService resendPolicyService;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @Transactional
     public void sendVerificationEmail(UserDto userDto, String email) {
@@ -137,6 +141,8 @@ public class EmailVerificationService {
         cerbereConfirmationRepository.save(confirmation);
         attemptGuardService.clearVerificationAttempt(person.getId());
 
+        // On envoie une notification
+        CompletableFuture.runAsync(() -> notificationService.notifEmailChange(userDto));
         log.info("Email vérifié avec succès pour l'utilisateur [uid={}] -> {} (mail personnel enregistré)", uid, email);
     }
 
