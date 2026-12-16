@@ -51,6 +51,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
@@ -271,6 +272,7 @@ public class PersonneService {
         if (!Files.exists(storageDir)) {
             try {
                 Files.createDirectories(storageDir);
+                setDirectoryPermissions(storageDir);
             } catch (IOException e) {
                 log.error("Impossible de créer le dossier de stockage : {}. Raison : {}", storageDir, e.getMessage());
                 throw new RuntimeException("Impossible de créer le dossier de stockage", e);
@@ -299,8 +301,10 @@ public class PersonneService {
                 if (Files.exists(path1))
                     Files.delete(path1);
                 Files.move(path0, path1);
+                setFilePermissions(path1);
             }
             Files.write(path0, fileContent);
+            setFilePermissions(path0);
         } catch (IOException e) {
             log.error("Erreur de gestion des fichiers avatar pour l'UID [{}]: {}", uid, e.getMessage());
             throw new RuntimeException("Erreur lors de l'enregistrement", e);
@@ -321,6 +325,14 @@ public class PersonneService {
 
         // 4. Invalidation du cache
         clearUserCaches(uid);
+    }
+
+    private void setDirectoryPermissions(Path path) throws IOException {
+        Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rwxr-xr-x"));
+    }
+
+    private void setFilePermissions(Path path) throws IOException {
+        Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-r--r--"));
     }
 
     /**
