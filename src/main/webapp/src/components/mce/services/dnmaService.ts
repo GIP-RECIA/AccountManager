@@ -15,7 +15,7 @@
  */
 
 export class dnmaService {
-  static fname = 'MonCompteENT'
+  static fname = 'ESCO-MCE'
 
   static consult() {
     this.sendEvent('CONSULT')
