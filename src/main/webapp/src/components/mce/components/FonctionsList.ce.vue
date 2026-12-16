@@ -33,7 +33,7 @@ const messageType = ref<'success' | 'error'>('error')
 const alertRef = ref<HTMLDivElement | null>(null)
 const messageId = 'fonctions-list-message'
 
-const localFonctions = ref(props.fonctions.map(f => ({ ...f })))
+const localFonctions = computed(() => props.fonctions)
 
 const fonctionsByEtab = computed(() => {
   const groups = new Map<string, PersonneFonction[]>()
